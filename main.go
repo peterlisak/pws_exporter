@@ -38,5 +38,5 @@ func main() {
 	http.HandleFunc("/weatherstation/updateweatherstation.php", handler.HandleUpdatePWS)
 	http.Handle("/metrics", promhttp.Handler())
 	fmt.Println("Starting server on :8000")
-	log.Fatal(http.ListenAndServe(":8000", nil))
+	log.Fatal(http.ListenAndServe("0.0.0.0:8000", nil))
 }
