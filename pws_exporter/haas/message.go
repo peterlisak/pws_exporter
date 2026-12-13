@@ -22,23 +22,25 @@ import (
 //"name":"xiron_3201",
 //"model":"Digoo temp & humidity sensor","manufacturer":"Digoo"}}'
 
+// Home Assistant marks a sensor unavailable when no state arrives for this long.
+const expireAfterSeconds = 300
+
 type Discovery struct {
 	// origin
 	// name
 	// sw_version
-	TopicPrefix       string  `json:"~"`
-	Name              string  `json:"name"`
-	StatT             string  `json:"stat_t"`
-	UnitOfMeas        string  `json:"unit_of_meas"`
-	DevCla            string  `json:"dev_cla"`
-	FrcUpd            bool    `json:"frc_upd"`
-	ValTpl            string  `json:"val_tpl"`
-	Device            *Device `json:"device,omitempty"`
-	AvailabilityTopic *string `json:"availability_topic,omitempty"`
-	UniqueId          *string `json:"unique_id,omitempty"`
+	TopicPrefix string  `json:"~"`
+	Name        string  `json:"name"`
+	StatT       string  `json:"stat_t"`
+	UnitOfMeas  string  `json:"unit_of_meas"`
+	DevCla      string  `json:"dev_cla"`
+	FrcUpd      bool    `json:"frc_upd"`
+	ValTpl      string  `json:"val_tpl"`
+	Device      *Device `json:"device,omitempty"`
+	ExpireAfter int     `json:"expire_after,omitempty"`
+	UniqueId    *string `json:"unique_id,omitempty"`
 
 	ConfigTopic string
-	// expire_after
 	// retain
 	// qos
 	// availability_topic
@@ -69,7 +71,7 @@ func NewHumidityEntity(name string, uniqId string, jsonAttr string, topicPrefix 
 		true,
 		fmt.Sprintf("{{ value_json.%s|default(0) }}", jsonAttr),
 		device,
-		pointer.ToString("~/availability"),
+		expireAfterSeconds,
 		pointer.ToString(uniqId),
 		fmt.Sprintf("%s/%s/config", topicPrefix, uniqId),
 	}
@@ -85,7 +87,7 @@ func NewTemperatureEntity(name string, uniqId string, jsonAttr string, topicPref
 		true,
 		fmt.Sprintf("{{ value_json.%s|default(0) }}", jsonAttr),
 		device,
-		pointer.ToString("~/availability"),
+		expireAfterSeconds,
 		pointer.ToString(uniqId),
 		fmt.Sprintf("%s/%s/config", topicPrefix, uniqId),
 	}
